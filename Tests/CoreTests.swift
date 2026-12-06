@@ -136,6 +136,23 @@ check(issueValues["title"] == "Problem: ", "issue_titleRoundTrip")
 check(issueValues["body"] == trickyBody, "issue_bodyRoundTrip")
 check(queryValues(githubIssueURL(title: "Problem: ", body: fullBody))["body"] == fullBody, "issue_fullReportRoundTrip")
 
+// MARK: - Display off when the lid closes
+
+func sleepNow(_ modeOn: Bool, _ option: Bool, _ closed: Bool?, _ wasClosed: Bool?, _ since: TimeInterval?) -> Bool {
+    shouldSleepDisplay(modeOn: modeOn, optionEnabled: option, lidClosed: closed, lidWasClosed: wasClosed,
+                       secondsSinceLastRequest: since)
+}
+check(sleepNow(true, true, true, false, nil), "display_lidJustClosed_sleeps")
+check(sleepNow(true, true, true, nil, nil), "display_firstCheckLidClosed_sleeps")
+check(!sleepNow(true, true, true, true, 10), "display_stillClosedRecently_waits")
+check(sleepNow(true, true, true, true, 60), "display_stillClosed60s_repeats")
+check(sleepNow(true, true, true, true, nil), "display_stillClosedNoRequestYet_sleeps")
+check(!sleepNow(false, true, true, false, nil), "display_modeOff_doesNothing")
+check(!sleepNow(true, false, true, false, nil), "display_optionOff_doesNothing")
+check(!sleepNow(true, true, false, true, nil), "display_lidOpen_doesNothing")
+check(!sleepNow(true, true, nil, false, nil), "display_lidUnknown_doesNothing")
+check(turnOffDisplayDefaultsKey == "TurnOffDisplayWhenLidClosed", "display_defaultsKey")
+
 if failures > 0 {
     print("\(failures) TEST(S) FAILED")
     exit(1)

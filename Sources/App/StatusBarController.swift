@@ -29,6 +29,14 @@ final class StatusBarController: NSObject, NSMenuDelegate {
 
     // pmset queue only.
     private var lastAutoOffFailure: Date?
+    private var lidWasClosed: Bool?
+    private var lastDisplaySleepRequest: Date?
+
+    /// Menu option "Turn Off Display When Lid Is Closed", per user, on by default. UserDefaults is thread-safe.
+    private var turnOffDisplayEnabled: Bool {
+        get { UserDefaults.standard.object(forKey: turnOffDisplayDefaultsKey) as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: turnOffDisplayDefaultsKey) }
+    }
 
     // MARK: - Startup
 
@@ -124,6 +132,8 @@ final class StatusBarController: NSObject, NSMenuDelegate {
                 }
             }
 
+            self.sleepDisplayIfLidClosed(modeOn: state == .on)
+
             DispatchQueue.main.async {
                 self.refreshInFlight = false
                 self.applyEnvironment(onBattery: power.onBattery, percent: power.percent, thermal: thermal)
@@ -132,6 +142,21 @@ final class StatusBarController: NSObject, NSMenuDelegate {
                 if let failure = failure { self.setNotice(failure) }
             }
         }
+    }
+
+    /// pmset queue only. With the mode on and the lid closed, turns the display off (once when the lid closes,
+    /// then again every `displaySleepRepeatInterval` while it stays closed). Saves battery and reduces heat.
+    private func sleepDisplayIfLidClosed(modeOn: Bool) {
+        let lidClosed = LidMonitor.isClosed()
+        let now = Date()
+        if shouldSleepDisplay(modeOn: modeOn, optionEnabled: turnOffDisplayEnabled, lidClosed: lidClosed,
+                              lidWasClosed: lidWasClosed,
+                              secondsSinceLastRequest: lastDisplaySleepRequest.map { now.timeIntervalSince($0) }) {
+            PowerControl.sleepDisplay()
+            lastDisplaySleepRequest = now
+        }
+        if lidClosed != true { lastDisplaySleepRequest = nil }
+        lidWasClosed = lidClosed
     }
 
     @objc private func thermalStateChanged() {
@@ -346,6 +371,10 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         menu.addItem(toggle)
         toggleItem = toggle
 
+        let displayOption = actionItem("Turn Off Display When Lid Is Closed", #selector(toggleDisplayOption))
+        displayOption.state = turnOffDisplayEnabled ? .on : .off
+        menu.addItem(displayOption)
+
         menu.addItem(.separator())
 
         let power = disabledItem(Self.powerLine(onBattery: displayedOnBattery, percent: displayedPercent))
@@ -381,6 +410,13 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         menu.addItem(actionItem("Quit Off Screen Switcher", #selector(quitApp), key: "q"))
 
         return menu
+    }
+
+    /// Menu option: whether to turn the display off when the lid closes in lid-closed mode.
+    @objc private func toggleDisplayOption() {
+        turnOffDisplayEnabled.toggle()
+        // Turning it on with the lid already closed takes effect at the next check.
+        queue.async { [weak self] in self?.lidWasClosed = nil }
     }
 
     func menuWillOpen(_ menu: NSMenu) {

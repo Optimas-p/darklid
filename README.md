@@ -14,6 +14,7 @@ A macOS menu bar app that keeps your MacBook awake with the lid closed, and puts
   - live info lines: power source and battery level, temperature (Normal, Elevated, High, Critical) and the time of the last check, plus the reason for the last automatic turn-off, if any;
   - **Check State Now**: reads the system again and shows a window with the system setting, power, temperature and protection status, with a "Copy Details" button;
   - **About Off Screen Switcher**, **Report a Problem by Email…**, **Report a Problem on GitHub…** (both prefill a short diagnostics report with the app, macOS and Mac model versions, the mode, power, temperature and the last notice; no user name, host name or serial number), **Visit Website**, and **Quit Off Screen Switcher**.
+- **Display off with the lid closed.** While the mode is on and the lid is closed, the app turns the built-in display off (`pmset displaysleepnow`, no admin rights needed), so the screen does not stay lit behind the lid, wasting battery and adding heat. The request is repeated every 60 seconds while the lid stays closed. You can switch this off in the menu: "Turn Off Display When Lid Is Closed" (on by default, per user).
 - **Protection.** The mode turns itself off, and refuses to turn on, when the thermal state is serious or critical, or when the Mac is running on battery at 15% or lower.
 - **Returns to normal sleep** when you quit the app, log out, shut down or restart, and at every boot (through a LaunchDaemon).
 - **Works for every user account**, including non-admin accounts. Each logged-in user gets their own menu bar icon, and all of them show the same system state.
@@ -26,7 +27,7 @@ A macOS menu bar app that keeps your MacBook awake with the lid closed, and puts
 
 ## Install
 
-1. Download `OffScreenSwitcher-1.1.pkg` from the [latest release](https://github.com/Optimas-p/off-screen-switcher/releases/latest).
+1. Download `OffScreenSwitcher-1.2.pkg` from the [latest release](https://github.com/Optimas-p/off-screen-switcher/releases/latest).
 2. Double-click the package and follow the installer.
 3. The package is not notarized. If macOS blocks it, open System Settings → Privacy & Security and click "Open Anyway" next to the package.
 4. On a standard (non-admin) account, the installer asks for an administrator name and password once.
@@ -36,7 +37,7 @@ The icon appears in the menu bar right after installation and at every login.
 ## Usage
 
 - Click the icon to turn lid-closed mode on or off.
-- Right-click (or Control-click) the icon for the menu: state and details, Check State Now, About, Report a Problem (by email or on GitHub), Visit Website and Quit.
+- Right-click (or Control-click) the icon for the menu: state and details, the "Turn Off Display When Lid Is Closed" option, Check State Now, About, Report a Problem (by email or on GitHub), Visit Website and Quit.
 - Red means the Mac will not sleep when you close the lid. Turn it off when you are done.
 
 ## Security model

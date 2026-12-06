@@ -22,7 +22,7 @@ A macOS menu bar switcher. Red: the Mac stays awake with the lid closed (`pmset 
 
 1. **The app** `Off Screen Switcher.app` (Swift and AppKit, built with `swiftc`) lives in `/Applications`, owned by root:wheel so users cannot replace it. It has no Dock icon and runs in any account, including a standard one.
    - Left click toggles the mode. Right click (or Control-click) opens a menu: current state, reason for the last automatic turn-off, "About Off Screen Switcher", "Quit Off Screen Switcher".
-   - Icon: red laptop = awake with the lid closed; grey template laptop (follows the menu bar theme) = normal sleep; yellow warning triangle = state unknown.
+   - Icon ("second screen", drawn in code): red screen = awake with the lid closed; empty screen, template image (follows the menu bar theme) = normal sleep; three yellow dots = state unknown.
    - **The icon reflects only the real system state.** The app never stores the mode. The state is read from `pmset -g` (`SleepDisabled`) every 2 s, right after every switch, and when the menu opens. Unknown (unreadable or unparseable output) is never shown as "off".
    - A switch counts as successful only if a re-read shows the wanted value. Otherwise the icon stays as it was and the menu shows an error.
    - Several accounts at once: each logged-in user runs their own instance, and all of them show the same system state.
@@ -35,7 +35,8 @@ A macOS menu bar switcher. Red: the Mac stays awake with the lid closed (`pmset 
    - a boot LaunchDaemon (root) runs `/usr/bin/pmset -a disablesleep 0` at every system start;
    - the app also restores `disablesleep 0` on quit, logout, shutdown and restart;
    - after a crash the app is restarted automatically (LaunchAgent `KeepAlive`), so protection does not silently disappear.
-4. **Autostart:** a shared LaunchAgent in `/Library/LaunchAgents` (root:wheel, 0644) starts the app at login of every user account.
+4. **Display off with the lid closed:** with the mode on, a closed lid (IOPMrootDomain `AppleClamshellState`, read on every 2 s refresh) turns the display off with `/usr/bin/pmset displaysleepnow`, which needs no privileges. Done once when the lid closes, then every 60 s while it stays closed. Menu option "Turn Off Display When Lid Is Closed", stored per user in UserDefaults, on by default.
+5. **Autostart:** a shared LaunchAgent in `/Library/LaunchAgents` (root:wheel, 0644) starts the app at login of every user account.
 
 ## Security
 

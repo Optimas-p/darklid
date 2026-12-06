@@ -47,6 +47,18 @@ enum PowerControl {
         return (false, state, "system did not apply the change")
     }
 
+    /// Puts the display to sleep (`/usr/bin/pmset displaysleepnow`). Allowed for any user, no sudo.
+    /// Returns `true` if the command succeeded.
+    @discardableResult
+    static func sleepDisplay() -> Bool {
+        let result = run(pmsetPath, ["displaysleepnow"])
+        if result.timedOut || result.status != 0 {
+            NSLog("OffScreenSwitcher: displaysleepnow failed, code %d", result.status)
+            return false
+        }
+        return true
+    }
+
     // MARK: - Process execution
 
     private struct RunResult {

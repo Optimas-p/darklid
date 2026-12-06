@@ -1,0 +1,115 @@
+#!/bin/sh
+# Off Screen Switcher package: postinstall (runs as root after the app is copied to /Applications).
+# Installs the sudoers rule, the boot reset daemon and the login agent, then starts the app for the user at the screen.
+# Any failure exits non-zero, so Installer reports the installation as failed.
+set -eu
+umask 022
+PATH=/usr/bin:/bin:/usr/sbin:/sbin
+export PATH
+
+die() {
+    echo "Off Screen Switcher postinstall error: $*" >&2
+    exit 1
+}
+
+[ "$(id -u)" -eq 0 ] || die "must run as root"
+
+APP="/Applications/Off Screen Switcher.app"
+SUDOERS_DIR="/etc/sudoers.d"
+SUDOERS="$SUDOERS_DIR/wodevelopment-offscreenswitcher"
+DAEMON_LABEL="com.wodevelopment.offscreenswitcher.bootreset"
+AGENT_LABEL="com.wodevelopment.offscreenswitcher"
+DAEMON_PLIST="/Library/LaunchDaemons/$DAEMON_LABEL.plist"
+AGENT_PLIST="/Library/LaunchAgents/$AGENT_LABEL.plist"
+
+TMPD="$(mktemp -d /private/tmp/offscreenswitcher.XXXXXX)"
+trap 'rm -rf "$TMPD"' EXIT
+
+# 1. The app: owned by root, not writable by users, valid signature.
+[ -x "$APP/Contents/MacOS/OffScreenSwitcher" ] || die "app not found at $APP"
+chown -R root:wheel "$APP"
+chmod -R go-w "$APP"
+chmod -R a+rX "$APP"
+codesign --verify --strict "$APP" || die "app signature check failed"
+
+# 2. sudoers rule: exactly two commands with exact arguments, nothing else.
+cat > "$TMPD/sudoers" <<'SUDOERS_EOF'
+# Off Screen Switcher ("Wo Development" SRL)
+ALL ALL=(root) NOPASSWD: /usr/bin/pmset -a disablesleep 1, /usr/bin/pmset -a disablesleep 0
+SUDOERS_EOF
+visudo -cf "$TMPD/sudoers" || die "sudoers rule failed visudo check; nothing installed"
+install -d -o root -g wheel -m 0755 "$SUDOERS_DIR"
+install -o root -g wheel -m 0440 "$TMPD/sudoers" "$SUDOERS"
+if ! visudo -c >/dev/null; then
+    rm -f "$SUDOERS"
+    die "full sudo configuration failed visudo check; rule removed"
+fi
+
+# 3. Boot daemon: returns the Mac to normal sleep at every system start.
+cat > "$TMPD/daemon.plist" <<DAEMON_EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>$DAEMON_LABEL</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/usr/bin/pmset</string>
+		<string>-a</string>
+		<string>disablesleep</string>
+		<string>0</string>
+	</array>
+	<key>RunAtLoad</key>
+	<true/>
+</dict>
+</plist>
+DAEMON_EOF
+plutil -lint "$TMPD/daemon.plist" >/dev/null || die "boot daemon plist is invalid"
+install -o root -g wheel -m 0644 "$TMPD/daemon.plist" "$DAEMON_PLIST"
+launchctl bootout "system/$DAEMON_LABEL" >/dev/null 2>&1 || true
+launchctl bootstrap system "$DAEMON_PLIST" || { sleep 1; launchctl bootstrap system "$DAEMON_PLIST"; } \
+    || die "could not load $DAEMON_LABEL"
+
+# 4. Login agent: starts the app at login for every user account; restarts it after a crash.
+cat > "$TMPD/agent.plist" <<AGENT_EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>$AGENT_LABEL</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>$APP/Contents/MacOS/OffScreenSwitcher</string>
+	</array>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<dict>
+		<key>SuccessfulExit</key>
+		<false/>
+	</dict>
+	<key>LimitLoadToSessionType</key>
+	<string>Aqua</string>
+	<key>ProcessType</key>
+	<string>Interactive</string>
+</dict>
+</plist>
+AGENT_EOF
+plutil -lint "$TMPD/agent.plist" >/dev/null || die "login agent plist is invalid"
+install -o root -g wheel -m 0644 "$TMPD/agent.plist" "$AGENT_PLIST"
+
+# 5. Start the app now for the user at the screen (others get it at their next login).
+CONSOLE_UID="$(stat -f %u /dev/console 2>/dev/null || echo 0)"
+case "$CONSOLE_UID" in
+    ''|*[!0-9]*) CONSOLE_UID=0 ;;
+esac
+if [ "$CONSOLE_UID" -ne 0 ]; then
+    launchctl bootout "gui/$CONSOLE_UID/$AGENT_LABEL" >/dev/null 2>&1 || true
+    launchctl bootstrap "gui/$CONSOLE_UID" "$AGENT_PLIST" >/dev/null 2>&1 \
+        || { sleep 1; launchctl bootstrap "gui/$CONSOLE_UID" "$AGENT_PLIST"; } \
+        || echo "Off Screen Switcher: could not start now; it will start at next login."
+fi
+
+exit 0

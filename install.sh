@@ -28,9 +28,9 @@ main() {
 
     local name="Darklid-$version.pkg"
     local base="https://github.com/$repo/releases/download/v$version"
-    local tmp
+    # Global (not local): the EXIT trap runs after main() has returned.
     tmp="$(mktemp -d)"
-    trap 'rm -rf "$tmp"' EXIT
+    trap 'rm -rf "${tmp:-}"' EXIT
 
     say "Downloading Darklid $version..."
     curl -fsSL --proto '=https' --tlsv1.2 -o "$tmp/$name" "$base/$name"

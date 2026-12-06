@@ -1,4 +1,4 @@
-# Off Screen Switcher: design
+# Darklid: design
 
 Author: "Wo Development" SRL (wo5.appsdevelop@gmail.com). Date: 2026-12-06.
 
@@ -20,8 +20,8 @@ A macOS menu bar switcher. Red: the Mac stays awake with the lid closed (`pmset 
 
 ## How it works
 
-1. **The app** `Off Screen Switcher.app` (Swift and AppKit, built with `swiftc`) lives in `/Applications`, owned by root:wheel so users cannot replace it. It has no Dock icon and runs in any account, including a standard one.
-   - Left click toggles the mode. Right click (or Control-click) opens a menu: current state, reason for the last automatic turn-off, "About Off Screen Switcher", "Quit Off Screen Switcher".
+1. **The app** `Darklid.app` (Swift and AppKit, built with `swiftc`) lives in `/Applications`, owned by root:wheel so users cannot replace it. It has no Dock icon and runs in any account, including a standard one.
+   - Left click toggles the mode. Right click (or Control-click) opens a menu: current state, reason for the last automatic turn-off, "About Darklid", "Quit Darklid".
    - Icon ("second screen", drawn in code): red screen = awake with the lid closed; empty screen, template image (follows the menu bar theme) = normal sleep; three yellow dots = state unknown.
    - **The icon reflects only the real system state.** The app never stores the mode. The state is read from `pmset -g` (`SleepDisabled`) every 2 s, right after every switch, and when the menu opens. Unknown (unreadable or unparseable output) is never shown as "off".
    - A switch counts as successful only if a re-read shows the wanted value. Otherwise the icon stays as it was and the menu shows an error.
@@ -40,7 +40,7 @@ A macOS menu bar switcher. Red: the Mac stays awake with the lid closed (`pmset 
 
 ## Security
 
-- The sudoers rule `/etc/sudoers.d/wodevelopment-offscreenswitcher` (root:wheel, 0440, validated with `visudo -cf` before it is installed) lets any user (`ALL`) run, without a password, exactly two commands with exact arguments: `/usr/bin/pmset -a disablesleep 1` and `/usr/bin/pmset -a disablesleep 0`. Nothing else, no `*` wildcards.
+- The sudoers rule `/etc/sudoers.d/wodevelopment-darklid` (root:wheel, 0440, validated with `visudo -cf` before it is installed) lets any user (`ALL`) run, without a password, exactly two commands with exact arguments: `/usr/bin/pmset -a disablesleep 1` and `/usr/bin/pmset -a disablesleep 0`. Nothing else, no `*` wildcards.
 - The LaunchDaemon (root:wheel, 0644) only calls the system `/usr/bin/pmset` and references no file that a user can modify.
 - The app stores no passwords, has no network access and never starts a shell (`Process` with an explicit executable and argument list).
 - Worst case if any user account is compromised: the Mac stays awake until the next reboot. There is no privilege escalation.
@@ -48,7 +48,7 @@ A macOS menu bar switcher. Red: the Mac stays awake with the lid closed (`pmset 
 
 ## Installation and removal
 
-- **Install:** the app is installed by a macOS installer package, `OffScreenSwitcher-<version>.pkg`, built by `scripts/package.sh` into `dist/`. The package copies the app to `/Applications`. The install logic lives in the package `postinstall` script, which runs as root and:
+- **Install:** the app is installed by a macOS installer package, `Darklid-<version>.pkg`, built by `scripts/package.sh` into `dist/`. The package copies the app to `/Applications`. The install logic lives in the package `postinstall` script, which runs as root and:
   - sets root ownership and removes user write access on the app bundle, and verifies its signature;
   - writes the sudoers rule, validates it with `visudo`, and removes it again if the full sudo configuration fails validation;
   - installs and loads the boot-reset LaunchDaemon;

@@ -73,7 +73,7 @@ let sampleInput = DiagnosticsInput(
     lastNotice: nil, lastAutoOff: "Low battery: 15%, 14:05", checkedAt: "14:07:31")
 let sampleReport = diagnosticsReport(sampleInput)
 let expectedLines = [
-    "App: Off Screen Switcher 1.0",
+    "App: Darklid 1.0",
     "macOS: Version 15.3 (Build 24D60)",
     "Mac: Mac15,12",
     "Lid-closed mode: On (SleepDisabled = 1)",
@@ -110,7 +110,7 @@ func queryValues(_ url: URL?) -> [String: String] {
 }
 
 let trickyBody = "a & b # c + d = e?\nline2"
-let mailSubject = "Off Screen Switcher 1.0 problem report"
+let mailSubject = "Darklid 1.0 problem report"
 let mail = mailtoURL(subject: mailSubject, body: trickyBody)
 check(mail != nil, "mailto_built")
 check(mail?.scheme == "mailto", "mailto_scheme")
@@ -130,7 +130,7 @@ let issueURL = githubIssueURL(title: "Problem: ", body: trickyBody)
 check(issueURL != nil, "issue_built")
 check(issueURL?.scheme == "https", "issue_scheme")
 check(issueURL?.host == "github.com", "issue_host")
-check(issueURL?.path == "/Optimas-p/off-screen-switcher/issues/new", "issue_path")
+check(issueURL?.path == "/Optimas-p/darklid/issues/new", "issue_path")
 let issueValues = queryValues(issueURL)
 check(issueValues["title"] == "Problem: ", "issue_titleRoundTrip")
 check(issueValues["body"] == trickyBody, "issue_bodyRoundTrip")

@@ -1,7 +1,7 @@
 import Foundation
 
 let supportEmail = "wo5.appsdevelop@gmail.com"
-let projectURLString = "https://github.com/Optimas-p/off-screen-switcher"
+let projectURLString = "https://github.com/Optimas-p/darklid"
 
 /// Everything the diagnostics report needs. It holds no user name, host name, serial number or paths.
 struct DiagnosticsInput {
@@ -48,7 +48,7 @@ func stateDescription(_ state: SleepState) -> String {
 
 func diagnosticsReport(_ d: DiagnosticsInput) -> String {
     [
-        "App: Off Screen Switcher \(d.appVersion)",
+        "App: Darklid \(d.appVersion)",
         "macOS: \(d.macOSVersion)",
         "Mac: \(d.macModel)",
         "Lid-closed mode: \(stateDescription(d.state))",

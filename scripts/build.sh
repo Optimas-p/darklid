@@ -1,12 +1,12 @@
 #!/bin/bash
-# Builds build/Off Screen Switcher.app (no administrator rights needed).
+# Builds build/Darklid.app (no administrator rights needed).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
-APP="$ROOT/build/Off Screen Switcher.app"
-EXE="OffScreenSwitcher"
+APP="$ROOT/build/Darklid.app"
+EXE="Darklid"
 
 # 1. Unit tests: the build stops on failure.
 "$ROOT/scripts/test.sh"

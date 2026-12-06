@@ -1,13 +1,13 @@
 #!/bin/bash
-# Builds the installer package dist/OffScreenSwitcher-<version>.pkg (no administrator rights needed).
+# Builds the installer package dist/Darklid-<version>.pkg (no administrator rights needed).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
-ID="com.wodevelopment.offscreenswitcher"
+ID="com.wodevelopment.darklid"
 VERSION="$(plutil -extract CFBundleShortVersionString raw "$ROOT/Resources/Info.plist")"
-OUT="$ROOT/dist/OffScreenSwitcher-$VERSION.pkg"
+OUT="$ROOT/dist/Darklid-$VERSION.pkg"
 
 # 1. Build and test the app.
 "$ROOT/scripts/build.sh"
@@ -18,7 +18,7 @@ mkdir -p "$WORK/root" "$WORK/scripts" "$WORK/packages" "$WORK/resources" "$WORK/
 
 # 2. Payload: the app only. Installed files are owned by root (pkgbuild --ownership recommended).
 #    Installed into /Applications; the payload holds only the app, so /Applications itself is never touched.
-ditto --noextattr --noqtn "$ROOT/build/Off Screen Switcher.app" "$WORK/root/Off Screen Switcher.app"
+ditto --noextattr --noqtn "$ROOT/build/Darklid.app" "$WORK/root/Darklid.app"
 chmod -R go-w "$WORK/root"
 
 # 3. Scripts.
@@ -54,7 +54,7 @@ mkbom -i "$WORK/bom.txt" "$WORK/raw/Bom"
 FILES="$(cd "$WORK/root" && find . | wc -l | tr -d ' ')"
 KBYTES="$(du -sk "$WORK/root" | awk '{ print $1 }')"
 sed -i '' -E "s/numberOfFiles=\"[0-9]+\"/numberOfFiles=\"$FILES\"/; s/installKBytes=\"[0-9]+\"/installKBytes=\"$KBYTES\"/" "$WORK/raw/PackageInfo"
-(cd "$WORK/raw" && xar --compression none -cf "$WORK/packages/OffScreenSwitcher.pkg" Bom PackageInfo Payload Scripts)
+(cd "$WORK/raw" && xar --compression none -cf "$WORK/packages/Darklid.pkg" Bom PackageInfo Payload Scripts)
 if gzip -dc "$WORK/raw/Payload" | cpio -t 2>/dev/null | grep -q '/\._'; then
     echo "Error: AppleDouble entries left in payload" >&2
     exit 1
@@ -63,7 +63,7 @@ fi
 # 6. Installer screens.
 cat > "$WORK/resources/welcome.html" <<'HTML_EOF'
 <html><body style="font-family: -apple-system, sans-serif; font-size: 13px;">
-<h3>Off Screen Switcher</h3>
+<h3>Darklid</h3>
 <p>A menu-bar switch that keeps your Mac awake with the lid closed (red screen icon) or returns it to normal sleep (empty screen icon).</p>
 <p>This installer adds:</p>
 <ul>
@@ -81,7 +81,7 @@ HTML_EOF
 cat > "$WORK/distribution.xml" <<DIST_EOF
 <?xml version="1.0" encoding="utf-8"?>
 <installer-gui-script minSpecVersion="2">
-    <title>Off Screen Switcher</title>
+    <title>Darklid</title>
     <organization>com.wodevelopment</organization>
     <welcome file="welcome.html" mime-type="text/html"/>
     <options customize="never" require-scripts="true" hostArchitectures="arm64"/>
@@ -98,7 +98,7 @@ cat > "$WORK/distribution.xml" <<DIST_EOF
     <choice id="$ID" visible="false">
         <pkg-ref id="$ID"/>
     </choice>
-    <pkg-ref id="$ID" version="$VERSION" onConclusion="none">OffScreenSwitcher.pkg</pkg-ref>
+    <pkg-ref id="$ID" version="$VERSION" onConclusion="none">Darklid.pkg</pkg-ref>
 </installer-gui-script>
 DIST_EOF
 

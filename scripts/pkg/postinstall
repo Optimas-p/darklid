@@ -1,5 +1,5 @@
 #!/bin/sh
-# Off Screen Switcher package: postinstall (runs as root after the app is copied to /Applications).
+# Darklid package: postinstall (runs as root after the app is copied to /Applications).
 # Installs the sudoers rule, the boot reset daemon and the login agent, then starts the app for the user at the screen.
 # Any failure exits non-zero, so Installer reports the installation as failed.
 set -eu
@@ -8,25 +8,36 @@ PATH=/usr/bin:/bin:/usr/sbin:/sbin
 export PATH
 
 die() {
-    echo "Off Screen Switcher postinstall error: $*" >&2
+    echo "Darklid postinstall error: $*" >&2
     exit 1
 }
 
 [ "$(id -u)" -eq 0 ] || die "must run as root"
 
-APP="/Applications/Off Screen Switcher.app"
+APP="/Applications/Darklid.app"
 SUDOERS_DIR="/etc/sudoers.d"
-SUDOERS="$SUDOERS_DIR/wodevelopment-offscreenswitcher"
-DAEMON_LABEL="com.wodevelopment.offscreenswitcher.bootreset"
-AGENT_LABEL="com.wodevelopment.offscreenswitcher"
+SUDOERS="$SUDOERS_DIR/wodevelopment-darklid"
+DAEMON_LABEL="com.wodevelopment.darklid.bootreset"
+AGENT_LABEL="com.wodevelopment.darklid"
 DAEMON_PLIST="/Library/LaunchDaemons/$DAEMON_LABEL.plist"
 AGENT_PLIST="/Library/LaunchAgents/$AGENT_LABEL.plist"
 
-TMPD="$(mktemp -d /private/tmp/offscreenswitcher.XXXXXX)"
+TMPD="$(mktemp -d /private/tmp/darklid.XXXXXX)"
 trap 'rm -rf "$TMPD"' EXIT
 
+# 0. Remove the previous product, Off Screen Switcher (versions 1.0-1.2). Its app was stopped by preinstall.
+LEGACY_APP="/Applications/Off Screen Switcher.app"
+LEGACY_DAEMON_LABEL="com.wodevelopment.offscreenswitcher.bootreset"
+LEGACY_AGENT_LABEL="com.wodevelopment.offscreenswitcher"
+launchctl bootout "system/$LEGACY_DAEMON_LABEL" >/dev/null 2>&1 || true
+rm -f "/Library/LaunchDaemons/$LEGACY_DAEMON_LABEL.plist" \
+      "/Library/LaunchAgents/$LEGACY_AGENT_LABEL.plist" \
+      "$SUDOERS_DIR/wodevelopment-offscreenswitcher"
+rm -rf "$LEGACY_APP"
+pkgutil --forget "$LEGACY_AGENT_LABEL" >/dev/null 2>&1 || true
+
 # 1. The app: owned by root, not writable by users, valid signature.
-[ -x "$APP/Contents/MacOS/OffScreenSwitcher" ] || die "app not found at $APP"
+[ -x "$APP/Contents/MacOS/Darklid" ] || die "app not found at $APP"
 chown -R root:wheel "$APP"
 chmod -R go-w "$APP"
 chmod -R a+rX "$APP"
@@ -34,7 +45,7 @@ codesign --verify --strict "$APP" || die "app signature check failed"
 
 # 2. sudoers rule: exactly two commands with exact arguments, nothing else.
 cat > "$TMPD/sudoers" <<'SUDOERS_EOF'
-# Off Screen Switcher ("Wo Development" SRL)
+# Darklid ("Wo Development" SRL)
 ALL ALL=(root) NOPASSWD: /usr/bin/pmset -a disablesleep 1, /usr/bin/pmset -a disablesleep 0
 SUDOERS_EOF
 visudo -cf "$TMPD/sudoers" || die "sudoers rule failed visudo check; nothing installed"
@@ -81,7 +92,7 @@ cat > "$TMPD/agent.plist" <<AGENT_EOF
 	<string>$AGENT_LABEL</string>
 	<key>ProgramArguments</key>
 	<array>
-		<string>$APP/Contents/MacOS/OffScreenSwitcher</string>
+		<string>$APP/Contents/MacOS/Darklid</string>
 	</array>
 	<key>RunAtLoad</key>
 	<true/>
@@ -109,7 +120,7 @@ if [ "$CONSOLE_UID" -ne 0 ]; then
     launchctl bootout "gui/$CONSOLE_UID/$AGENT_LABEL" >/dev/null 2>&1 || true
     launchctl bootstrap "gui/$CONSOLE_UID" "$AGENT_PLIST" >/dev/null 2>&1 \
         || { sleep 1; launchctl bootstrap "gui/$CONSOLE_UID" "$AGENT_PLIST"; } \
-        || echo "Off Screen Switcher: could not start now; it will start at next login."
+        || echo "Darklid: could not start now; it will start at next login."
 fi
 
 exit 0

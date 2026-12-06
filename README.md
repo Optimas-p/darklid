@@ -1,6 +1,8 @@
-# Off Screen Switcher
+# Darklid
 
-A macOS menu bar app that keeps your MacBook awake with the lid closed, and puts it back to normal sleep with one click. It wraps `pmset -a disablesleep` in a simple toggle, adds thermal and low-battery protection, and works for every user account on the Mac, including standard (non-admin) ones, after a one-time installation.
+A macOS menu bar app that keeps your MacBook awake with the lid closed, with the display dark behind the lid, and puts it back to normal sleep with one click. It wraps `pmset -a disablesleep` in a simple toggle, turns the built-in display off while the lid is closed, adds thermal and low-battery protection, and works for every user account on the Mac, including standard (non-admin) ones, after a one-time installation.
+
+Formerly **Off Screen Switcher** (versions 1.0–1.2). Installing Darklid removes the old app automatically.
 
 ## Features
 
@@ -13,7 +15,7 @@ A macOS menu bar app that keeps your MacBook awake with the lid closed, and puts
   - a header with the current state (red dot: on, empty circle: off, yellow triangle: unknown) and the Turn On / Turn Off item;
   - live info lines: power source and battery level, temperature (Normal, Elevated, High, Critical) and the time of the last check, plus the reason for the last automatic turn-off, if any;
   - **Check State Now**: reads the system again and shows a window with the system setting, power, temperature and protection status, with a "Copy Details" button;
-  - **About Off Screen Switcher**, **Report a Problem by Email…**, **Report a Problem on GitHub…** (both prefill a short diagnostics report with the app, macOS and Mac model versions, the mode, power, temperature and the last notice; no user name, host name or serial number), **Visit Website**, and **Quit Off Screen Switcher**.
+  - **About Darklid**, **Report a Problem by Email…**, **Report a Problem on GitHub…** (both prefill a short diagnostics report with the app, macOS and Mac model versions, the mode, power, temperature and the last notice; no user name, host name or serial number), **Visit Website**, and **Quit Darklid**.
 - **Display off with the lid closed.** While the mode is on and the lid is closed, the app turns the built-in display off (`pmset displaysleepnow`, no admin rights needed), so the screen does not stay lit behind the lid, wasting battery and adding heat. The request is repeated every 60 seconds while the lid stays closed. You can switch this off in the menu: "Turn Off Display When Lid Is Closed" (on by default, per user).
 - **Protection.** The mode turns itself off, and refuses to turn on, when the thermal state is serious or critical, or when the Mac is running on battery at 15% or lower.
 - **Returns to normal sleep** when you quit the app, log out, shut down or restart, and at every boot (through a LaunchDaemon).
@@ -27,7 +29,7 @@ A macOS menu bar app that keeps your MacBook awake with the lid closed, and puts
 
 ## Install
 
-1. Download `OffScreenSwitcher-1.2.pkg` from the [latest release](https://github.com/Optimas-p/off-screen-switcher/releases/latest).
+1. Download `Darklid-1.3.pkg` from the [latest release](https://github.com/Optimas-p/darklid/releases/latest).
 2. Double-click the package and follow the installer.
 3. The package is not notarized. If macOS blocks it, open System Settings → Privacy & Security and click "Open Anyway" next to the package.
 4. On a standard (non-admin) account, the installer asks for an administrator name and password once.
@@ -42,7 +44,7 @@ The icon appears in the menu bar right after installation and at every login.
 
 ## Security model
 
-The installer adds one sudo rule, `/etc/sudoers.d/wodevelopment-offscreenswitcher`. It lets every user run, without a password, exactly two commands and nothing else (no wildcards):
+The installer adds one sudo rule, `/etc/sudoers.d/wodevelopment-darklid`. It lets every user run, without a password, exactly two commands and nothing else (no wildcards):
 
 ```
 /usr/bin/pmset -a disablesleep 1
@@ -60,10 +62,10 @@ The installer adds one sudo rule, `/etc/sudoers.d/wodevelopment-offscreenswitche
 
 ## Installed files
 
-- `/Applications/Off Screen Switcher.app`
-- `/etc/sudoers.d/wodevelopment-offscreenswitcher`
-- `/Library/LaunchDaemons/com.wodevelopment.offscreenswitcher.bootreset.plist`
-- `/Library/LaunchAgents/com.wodevelopment.offscreenswitcher.plist`
+- `/Applications/Darklid.app`
+- `/etc/sudoers.d/wodevelopment-darklid`
+- `/Library/LaunchDaemons/com.wodevelopment.darklid.bootreset.plist`
+- `/Library/LaunchAgents/com.wodevelopment.darklid.plist`
 
 ## Uninstall
 
@@ -72,13 +74,13 @@ The uninstaller ships inside the app. It returns the Mac to normal sleep, stops 
 From an administrator account, in Terminal:
 
 ```
-sudo "/Applications/Off Screen Switcher.app/Contents/Resources/uninstall.sh"
+sudo "/Applications/Darklid.app/Contents/Resources/uninstall.sh"
 ```
 
 From a standard account, in Terminal:
 
 ```
-su ADMIN -c "sudo '/Applications/Off Screen Switcher.app/Contents/Resources/uninstall.sh'"
+su ADMIN -c "sudo '/Applications/Darklid.app/Contents/Resources/uninstall.sh'"
 ```
 
 Replace `ADMIN` with the short name of an administrator account. You are asked for that administrator's password.

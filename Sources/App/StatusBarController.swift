@@ -5,7 +5,7 @@ import AppKit
 /// All pmset calls go through one private serial queue; UI updates happen on the main thread.
 final class StatusBarController: NSObject, NSMenuDelegate {
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-    private let queue = DispatchQueue(label: "com.wodevelopment.offscreenswitcher.pmset")
+    private let queue = DispatchQueue(label: "com.wodevelopment.darklid.pmset")
     private var timer: Timer?
     private var appearanceObservation: NSKeyValueObservation?
 
@@ -400,14 +400,14 @@ final class StatusBarController: NSObject, NSMenuDelegate {
 
         menu.addItem(.separator())
 
-        menu.addItem(actionItem("About Off Screen Switcher", #selector(showAbout)))
+        menu.addItem(actionItem("About Darklid", #selector(showAbout)))
         menu.addItem(actionItem("Report a Problem by Email…", #selector(reportByEmail)))
         menu.addItem(actionItem("Report a Problem on GitHub…", #selector(reportOnGitHub)))
         menu.addItem(actionItem("Visit Website", #selector(visitWebsite)))
 
         menu.addItem(.separator())
 
-        menu.addItem(actionItem("Quit Off Screen Switcher", #selector(quitApp), key: "q"))
+        menu.addItem(actionItem("Quit Darklid", #selector(quitApp), key: "q"))
 
         return menu
     }
@@ -559,7 +559,7 @@ final class StatusBarController: NSObject, NSMenuDelegate {
 
     @objc private func reportByEmail() {
         let body = currentReportBody()
-        let subject = "Off Screen Switcher \(Self.appVersion) problem report"
+        let subject = "Darklid \(Self.appVersion) problem report"
         if let url = mailtoURL(subject: subject, body: body), NSWorkspace.shared.open(url) {
             return
         }

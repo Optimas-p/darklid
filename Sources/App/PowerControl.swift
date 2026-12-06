@@ -24,11 +24,11 @@ enum PowerControl {
         let result = run(sudoPath, ["-n", pmsetPath, "-a", "disablesleep", target])
 
         if result.timedOut {
-            NSLog("OffScreenSwitcher: switch command did not respond within %d s", Int(timeout))
+            NSLog("Darklid: switch command did not respond within %d s", Int(timeout))
             return (false, read(), "command did not respond within \(Int(timeout)) s")
         }
         if result.status != 0 {
-            NSLog("OffScreenSwitcher: switch rejected, exit code %d, stderr: %@",
+            NSLog("Darklid: switch rejected, exit code %d, stderr: %@",
                   result.status, result.stderr.trimmingCharacters(in: .whitespacesAndNewlines))
             return (false, read(), permissionError)
         }
@@ -53,7 +53,7 @@ enum PowerControl {
     static func sleepDisplay() -> Bool {
         let result = run(pmsetPath, ["displaysleepnow"])
         if result.timedOut || result.status != 0 {
-            NSLog("OffScreenSwitcher: displaysleepnow failed, code %d", result.status)
+            NSLog("Darklid: displaysleepnow failed, code %d", result.status)
             return false
         }
         return true

@@ -1,6 +1,6 @@
 #!/bin/sh
-# Off Screen Switcher uninstaller (run as root).
-# Ships inside the app: /Applications/Off Screen Switcher.app/Contents/Resources/uninstall.sh
+# Darklid uninstaller (run as root).
+# Ships inside the app: /Applications/Darklid.app/Contents/Resources/uninstall.sh
 set -eu
 umask 022
 PATH=/usr/bin:/bin:/usr/sbin:/sbin
@@ -8,17 +8,17 @@ export PATH
 
 if [ "$(id -u)" -ne 0 ]; then
     echo "Error: administrator rights required. Run:" >&2
-    echo "sudo \"/Applications/Off Screen Switcher.app/Contents/Resources/uninstall.sh\"" >&2
+    echo "sudo \"/Applications/Darklid.app/Contents/Resources/uninstall.sh\"" >&2
     exit 1
 fi
 
-APP="/Applications/Off Screen Switcher.app"
-SUDOERS="/etc/sudoers.d/wodevelopment-offscreenswitcher"
-DAEMON_LABEL="com.wodevelopment.offscreenswitcher.bootreset"
-AGENT_LABEL="com.wodevelopment.offscreenswitcher"
+APP="/Applications/Darklid.app"
+SUDOERS="/etc/sudoers.d/wodevelopment-darklid"
+DAEMON_LABEL="com.wodevelopment.darklid.bootreset"
+AGENT_LABEL="com.wodevelopment.darklid"
 DAEMON_PLIST="/Library/LaunchDaemons/$DAEMON_LABEL.plist"
 AGENT_PLIST="/Library/LaunchAgents/$AGENT_LABEL.plist"
-PKG_ID="com.wodevelopment.offscreenswitcher"
+PKG_ID="com.wodevelopment.darklid"
 
 reset_sleep() {
     /usr/bin/pmset -a disablesleep 0 || echo "Warning: 'pmset -a disablesleep 0' failed; check the state manually."
@@ -43,12 +43,20 @@ rm -f "$AGENT_PLIST" "$DAEMON_PLIST" "$SUDOERS"
 rm -rf "$APP"
 pkgutil --forget "$PKG_ID" >/dev/null 2>&1 || true
 
+# Leftovers of the previous product name, Off Screen Switcher (versions 1.0-1.2), if any.
+launchctl bootout "system/com.wodevelopment.offscreenswitcher.bootreset" >/dev/null 2>&1 || true
+rm -f "/Library/LaunchDaemons/com.wodevelopment.offscreenswitcher.bootreset.plist" \
+      "/Library/LaunchAgents/com.wodevelopment.offscreenswitcher.plist" \
+      "/etc/sudoers.d/wodevelopment-offscreenswitcher"
+rm -rf "/Applications/Off Screen Switcher.app"
+pkgutil --forget "com.wodevelopment.offscreenswitcher" >/dev/null 2>&1 || true
+
 # 4. Reset once more in case the app changed anything while quitting.
 reset_sleep
 
 cat <<SUMMARY_EOF
 
-Off Screen Switcher has been removed.
+Darklid has been removed.
   Removed: $APP
            $SUDOERS
            $DAEMON_PLIST

@@ -1,20 +1,24 @@
 #!/bin/sh
-# Off Screen Switcher package: preinstall (runs as root).
-# Stops running instances of the app in every logged-in session before the app bundle is replaced.
+# Darklid package: preinstall (runs as root).
+# Stops running instances of the app in every logged-in session before the app bundle is replaced,
+# including the previous product name (Off Screen Switcher, versions 1.0-1.2).
 # A stopped instance returns the Mac to normal sleep on its way out.
 set -u
 PATH=/usr/bin:/bin:/usr/sbin:/sbin
 export PATH
 
-AGENT_LABEL="com.wodevelopment.offscreenswitcher"
+LABELS="com.wodevelopment.darklid com.wodevelopment.offscreenswitcher"
 
 dscl . -list /Users UniqueID 2>/dev/null | awk '{ print $NF }' | while read -r uid; do
     case "$uid" in
         ''|*[!0-9]*) continue ;;
     esac
-    if [ "$uid" -ge 500 ] && launchctl print "gui/$uid/$AGENT_LABEL" >/dev/null 2>&1; then
-        launchctl bootout "gui/$uid/$AGENT_LABEL" >/dev/null 2>&1 || true
-    fi
+    [ "$uid" -ge 500 ] || continue
+    for label in $LABELS; do
+        if launchctl print "gui/$uid/$label" >/dev/null 2>&1; then
+            launchctl bootout "gui/$uid/$label" >/dev/null 2>&1 || true
+        fi
+    done
 done
 
 exit 0

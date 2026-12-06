@@ -84,7 +84,7 @@ cat > "$WORK/distribution.xml" <<DIST_EOF
     <title>Darklid</title>
     <organization>com.wodevelopment</organization>
     <welcome file="welcome.html" mime-type="text/html"/>
-    <options customize="never" require-scripts="true" hostArchitectures="arm64"/>
+    <options customize="never" require-scripts="true" hostArchitectures="arm64,x86_64"/>
     <domains enable_localSystem="true" enable_currentUserHome="false" enable_anywhere="false"/>
     <allowed-os-versions>
         <os-version min="13.0"/>
@@ -109,5 +109,8 @@ productbuild --distribution "$WORK/distribution.xml" \
     --resources "$WORK/resources" \
     --package-path "$WORK/packages" \
     "$OUT"
+
+# 8. Checksums file for the release (verified by install.sh).
+(cd "$ROOT/dist" && shasum -a 256 "$(basename "$OUT")" > SHA256SUMS)
 
 echo "Package: $OUT"

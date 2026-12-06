@@ -8,7 +8,7 @@ A macOS menu bar switcher. Red: the Mac stays awake with the lid closed (`pmset 
 
 ## Constraints
 
-- Apple silicon, macOS 13 or later.
+- Apple silicon or Intel (universal binary), macOS 13 or later.
 - Built with Swift and the Xcode Command Line Tools only (no Xcode project). The app is ad-hoc signed; there is no Developer ID certificate, so the installer package is not notarized.
 - Users are often on a standard (non-admin) account. Administrator rights are available only through a one-time password prompt at install time.
 

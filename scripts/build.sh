@@ -15,11 +15,17 @@ EXE="Darklid"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
-# 3. Compile Core + App.
-swiftc -O -swift-version 5 -target arm64-apple-macos13.0 \
-    -framework AppKit -framework IOKit \
-    "$ROOT"/Sources/Core/*.swift "$ROOT"/Sources/App/*.swift \
-    -o "$APP/Contents/MacOS/$EXE"
+# 3. Compile Core + App for Apple silicon and Intel, then join into one universal binary.
+OBJ="$ROOT/build/obj"
+mkdir -p "$OBJ"
+for arch in arm64 x86_64; do
+    swiftc -O -swift-version 5 -target "$arch-apple-macos13.0" \
+        -framework AppKit -framework IOKit \
+        "$ROOT"/Sources/Core/*.swift "$ROOT"/Sources/App/*.swift \
+        -o "$OBJ/$EXE-$arch"
+done
+lipo -create "$OBJ/$EXE-arm64" "$OBJ/$EXE-x86_64" -output "$APP/Contents/MacOS/$EXE"
+lipo "$APP/Contents/MacOS/$EXE" -verify_arch arm64 x86_64
 
 # 4. Info.plist, app icon and the bundled uninstaller.
 cp "$ROOT/Resources/Info.plist" "$APP/Contents/Info.plist"

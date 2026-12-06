@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/images/icon.png" width="128" height="128" alt="Darklid icon"></p>
+
 # Darklid
 
 A macOS menu bar app that keeps your MacBook awake with the lid closed, with the display dark behind the lid, and puts it back to normal sleep with one click. It wraps `pmset -a disablesleep` in a simple toggle, turns the built-in display off while the lid is closed, adds thermal and low-battery protection, and works for every user account on the Mac, including standard (non-admin) ones, after a one-time installation.

@@ -21,6 +21,16 @@ final class StatusBarController: NSObject, NSMenuDelegate {
     private var noticeShown = false
     private var lastNoticeRecord: String?               // last notice with its time, for the diagnostics report only
     private var alertActive = false
+    private let helpWindow = HelpWindow()
+    private var availableUpdate: ReleaseInfo?          // newer release found by the last update check
+    private var updateCheckInFlight = false
+    private var updateTimer: Timer?
+
+    /// Menu option "Check for Updates Automatically", per user, on by default.
+    private var autoUpdateCheckEnabled: Bool {
+        get { UserDefaults.standard.object(forKey: autoUpdateCheckDefaultsKey) as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: autoUpdateCheckDefaultsKey) }
+    }
     private weak var headerItem: NSMenuItem?
     private weak var toggleItem: NSMenuItem?
     private weak var powerItem: NSMenuItem?
@@ -64,6 +74,12 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         self.timer = timer
 
         refresh()
+
+        // Update check: a minute after launch, then the hourly timer runs it once a day.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 60) { [weak self] in self?.autoUpdateCheckIfDue() }
+        let updateTimer = Timer(timeInterval: 3600, repeats: true) { [weak self] _ in self?.autoUpdateCheckIfDue() }
+        RunLoop.main.add(updateTimer, forMode: .common)
+        self.updateTimer = updateTimer
     }
 
     /// Returns to normal sleep: on quit, logout and Mac shutdown.
@@ -361,6 +377,11 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         let menu = NSMenu()
         menu.autoenablesItems = false
 
+        if let update = availableUpdate {
+            menu.addItem(actionItem("Update Available: Darklid \(update.version)…", #selector(showAvailableUpdate)))
+            menu.addItem(.separator())
+        }
+
         let header = disabledItem("")
         configureHeader(header, for: displayedState)
         menu.addItem(header)
@@ -400,6 +421,14 @@ final class StatusBarController: NSObject, NSMenuDelegate {
 
         menu.addItem(.separator())
 
+        menu.addItem(actionItem("Check for Updates…", #selector(checkForUpdatesNow)))
+        let autoUpdate = actionItem("Check for Updates Automatically", #selector(toggleAutoUpdateCheck))
+        autoUpdate.state = autoUpdateCheckEnabled ? .on : .off
+        menu.addItem(autoUpdate)
+
+        menu.addItem(.separator())
+
+        menu.addItem(actionItem("Questions & Answers…", #selector(showHelp)))
         menu.addItem(actionItem("About Darklid", #selector(showAbout)))
         menu.addItem(actionItem("Report a Problem by Email…", #selector(reportByEmail)))
         menu.addItem(actionItem("Report a Problem on GitHub…", #selector(reportOnGitHub)))
@@ -578,6 +607,90 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         if let url = URL(string: projectURLString) {
             _ = NSWorkspace.shared.open(url)
         }
+    }
+
+    // MARK: - Updates
+
+    /// Automatic check: only if enabled and the last one was at least a day ago. Silent: the result
+    /// appears as an "Update Available" item at the top of the menu.
+    private func autoUpdateCheckIfDue() {
+        let defaults = UserDefaults.standard
+        let last = defaults.object(forKey: lastUpdateCheckDefaultsKey) as? Date
+        guard isAutoUpdateCheckDue(enabled: autoUpdateCheckEnabled, lastCheck: last, now: Date()) else { return }
+        defaults.set(Date(), forKey: lastUpdateCheckDefaultsKey)
+        runUpdateCheck(manual: false)
+    }
+
+    @objc private func checkForUpdatesNow() {
+        runUpdateCheck(manual: true)
+    }
+
+    @objc private func toggleAutoUpdateCheck() {
+        autoUpdateCheckEnabled.toggle()
+        if autoUpdateCheckEnabled { autoUpdateCheckIfDue() }
+    }
+
+    /// Read-only: asks GitHub for the latest release and compares versions. Never downloads or runs anything.
+    private func runUpdateCheck(manual: Bool) {
+        guard !updateCheckInFlight else { return }
+        updateCheckInFlight = true
+        UpdateChecker.fetchLatest(appVersion: Self.appVersion) { [weak self] outcome in
+            guard let self = self else { return }
+            self.updateCheckInFlight = false
+            switch outcome {
+            case .success(let release):
+                let newer = isNewerVersion(release.version, than: Self.appVersion)
+                self.availableUpdate = newer ? release : nil
+                if manual {
+                    if newer {
+                        self.showUpdateAlert(release)
+                    } else {
+                        self.presentAlert(style: .informational, title: "Darklid is up to date",
+                                          details: "You have version \(Self.appVersion), the latest release.")
+                    }
+                }
+            case .failure(let message):
+                NSLog("Darklid: update check failed: %@", message)
+                if manual {
+                    self.presentAlert(style: .warning, title: "Could not check for updates",
+                                      details: "\(message)\n\nTry again later, or see \(projectURLString)/releases")
+                }
+            }
+        }
+    }
+
+    @objc private func showAvailableUpdate() {
+        if let update = availableUpdate { showUpdateAlert(update) }
+    }
+
+    /// Tells the user about a newer version and how to install it. Installing stays the user's action.
+    private func showUpdateAlert(_ release: ReleaseInfo) {
+        guard !alertActive else { return }
+        alertActive = true
+        defer { alertActive = false }
+
+        activateApp()
+        let alert = NSAlert()
+        alert.alertStyle = .informational
+        alert.messageText = "Darklid \(release.version) is available"
+        alert.informativeText = "You have version \(Self.appVersion).\n\n"
+            + "To update, paste this command into Terminal (it verifies the download before installing):\n"
+            + installCommand + "\n\nOr download the installer package from the release page."
+        alert.addButton(withTitle: "Copy Install Command")
+        alert.addButton(withTitle: "Open Release Page")
+        alert.addButton(withTitle: "Later")
+        switch alert.runModal() {
+        case .alertFirstButtonReturn:
+            copyToPasteboard(installCommand)
+        case .alertSecondButtonReturn:
+            NSWorkspace.shared.open(release.pageURL)
+        default:
+            break
+        }
+    }
+
+    @objc private func showHelp() {
+        helpWindow.show()
     }
 
     // MARK: - About and Quit

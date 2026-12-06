@@ -153,6 +153,40 @@ check(!sleepNow(true, true, false, true, nil), "display_lidOpen_doesNothing")
 check(!sleepNow(true, true, nil, false, nil), "display_lidUnknown_doesNothing")
 check(turnOffDisplayDefaultsKey == "TurnOffDisplayWhenLidClosed", "display_defaultsKey")
 
+// MARK: - Update check
+
+check(isNewerVersion("1.5", than: "1.4"), "update_newerMinor")
+check(isNewerVersion("1.10", than: "1.9"), "update_numericNotLexical")
+check(isNewerVersion("1.4.1", than: "1.4"), "update_patch")
+check(isNewerVersion("v2.0", than: "1.9.9"), "update_vPrefix")
+check(!isNewerVersion("1.4", than: "1.4"), "update_sameNotNewer")
+check(!isNewerVersion("1.4.0", than: "1.4"), "update_trailingZeroEqual")
+check(!isNewerVersion("1.3", than: "1.4"), "update_olderNotNewer")
+check(!isNewerVersion("1.5-beta", than: "1.4"), "update_garbageNeverNewer")
+check(!isNewerVersion("", than: "1.4"), "update_emptyNeverNewer")
+check(versionComponents("v1.4.2") == [1, 4, 2], "update_components")
+check(versionComponents("1..4") == nil, "update_componentsRejectEmptyPart")
+
+let releaseJSON = #"{"tag_name":"v1.5","html_url":"https://github.com/Optimas-p/darklid/releases/tag/v1.5","draft":false,"prerelease":false}"#
+check(parseLatestRelease(Data(releaseJSON.utf8)) == ReleaseInfo(version: "1.5",
+      pageURL: URL(string: "https://github.com/Optimas-p/darklid/releases/tag/v1.5")!), "update_parseRelease")
+check(parseLatestRelease(Data(#"{"tag_name":"v1.5","html_url":"https://evil.example/x"}"#.utf8)) == nil,
+      "update_rejectForeignHost")
+check(parseLatestRelease(Data(#"{"tag_name":"v1.5","html_url":"http://github.com/x"}"#.utf8)) == nil,
+      "update_rejectPlainHTTP")
+check(parseLatestRelease(Data(#"{"tag_name":"v1.6","html_url":"https://github.com/x","prerelease":true}"#.utf8)) == nil,
+      "update_ignorePrerelease")
+check(parseLatestRelease(Data(#"{"tag_name":"latest","html_url":"https://github.com/x"}"#.utf8)) == nil,
+      "update_rejectNonNumericTag")
+check(parseLatestRelease(Data("not json".utf8)) == nil, "update_rejectGarbage")
+
+let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+check(isAutoUpdateCheckDue(enabled: true, lastCheck: nil, now: t0), "update_dueFirstTime")
+check(!isAutoUpdateCheckDue(enabled: true, lastCheck: t0, now: t0.addingTimeInterval(3600)), "update_notDueWithinDay")
+check(isAutoUpdateCheckDue(enabled: true, lastCheck: t0, now: t0.addingTimeInterval(86_400)), "update_dueAfterDay")
+check(!isAutoUpdateCheckDue(enabled: false, lastCheck: nil, now: t0), "update_disabledNeverDue")
+check(isAutoUpdateCheckDue(enabled: true, lastCheck: t0, now: t0.addingTimeInterval(-60)), "update_dueIfClockWentBack")
+
 if failures > 0 {
     print("\(failures) TEST(S) FAILED")
     exit(1)

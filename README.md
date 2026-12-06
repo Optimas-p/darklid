@@ -53,7 +53,8 @@ The icon appears in the menu bar right after installation and at every login.
 ## Usage
 
 - Click the icon to turn lid-closed mode on or off.
-- Right-click (or Control-click) the icon for the menu: state and details, the "Turn Off Display When Lid Is Closed" option, Check State Now, About, Report a Problem (by email or on GitHub), Visit Website and Quit.
+- Right-click (or Control-click) the icon for the menu: state and details, the "Turn Off Display When Lid Is Closed" option, Check State Now, Check for Updates (and the "Check for Updates Automatically" option), Questions & Answers, About, Report a Problem (by email or on GitHub), Visit Website and Quit.
+- When a newer version is out, an "Update Available" item appears at the top of the menu with the install command.
 - Red means the Mac will not sleep when you close the lid. Turn it off when you are done.
 
 ## Security model
@@ -72,7 +73,8 @@ The installer adds one sudo rule, `/etc/sudoers.d/wodevelopment-darklid`. It let
 - Worst case if a user account is compromised: the Mac is kept awake until the next reboot. There is no privilege escalation.
 - All installed files are owned by root and are not writable by users.
 - The boot LaunchDaemon only calls `/usr/bin/pmset`.
-- The app has no network access, stores no passwords and never invokes a shell. It runs fixed commands with explicit argument lists.
+- The app's only network request is the update check: a read-only HTTPS request to `api.github.com` for the latest version number, at most once a day and when you choose "Check for Updates…". It sends no personal data, and it never downloads or installs anything by itself. Untick "Check for Updates Automatically" to turn the daily check off.
+- The app stores no passwords and never invokes a shell. It runs fixed commands with explicit argument lists.
 
 ## Installed files
 

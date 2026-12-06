@@ -42,7 +42,8 @@ A macOS menu bar switcher. Red: the Mac stays awake with the lid closed (`pmset 
 
 - The sudoers rule `/etc/sudoers.d/wodevelopment-darklid` (root:wheel, 0440, validated with `visudo -cf` before it is installed) lets any user (`ALL`) run, without a password, exactly two commands with exact arguments: `/usr/bin/pmset -a disablesleep 1` and `/usr/bin/pmset -a disablesleep 0`. Nothing else, no `*` wildcards.
 - The LaunchDaemon (root:wheel, 0644) only calls the system `/usr/bin/pmset` and references no file that a user can modify.
-- The app stores no passwords, has no network access and never starts a shell (`Process` with an explicit executable and argument list).
+- The app stores no passwords and never starts a shell (`Process` with an explicit executable and argument list).
+- Network: only the update check, a read-only HTTPS GET to the GitHub "latest release" API (ephemeral session, no cookies, no personal data), at most once a day and on demand; can be turned off in the menu. The app never downloads or runs code: it shows the install command and the release page, and the user installs.
 - Worst case if any user account is compromised: the Mac stays awake until the next reboot. There is no privilege escalation.
 - All installed files are owned by root and are not writable by users.
 

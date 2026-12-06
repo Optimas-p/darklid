@@ -37,7 +37,7 @@ Formerly **Off Screen Switcher** (versions 1.0–1.2). Installing Darklid remove
 curl -fsSL https://raw.githubusercontent.com/Optimas-p/darklid/main/install.sh | bash
 ```
 
-The script downloads the package of the latest release from GitHub, checks it against the release's `SHA256SUMS` file and installs it with the macOS `installer` tool. There is no "unidentified developer" prompt this way. It asks for an administrator password once; on a standard (non-admin) account it first asks for the short name of an administrator account. You can read the script before running it: [install.sh](install.sh).
+The script downloads the package of the latest release from GitHub, checks it against the release's `SHA256SUMS` file and installs it with the macOS `installer` tool. There is no "unidentified developer" prompt this way. It asks for an administrator password once; on a standard (non-admin) account it finds the administrator account by itself (and asks which one only if the Mac has several) and asks for that account's password. You can read the script before running it: [install.sh](install.sh).
 
 ### Option 2: installer package
 

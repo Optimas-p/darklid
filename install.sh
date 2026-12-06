@@ -3,7 +3,8 @@
 #   curl -fsSL https://raw.githubusercontent.com/Optimas-p/darklid/main/install.sh | bash
 # Downloads the installer package of the latest release (or DARKLID_VERSION) from GitHub,
 # checks it against the release's SHA256SUMS file and installs it with macOS `installer`.
-# Asks for an administrator password once. On a standard account it asks for an administrator's name.
+# Asks for an administrator password once. On a standard account it finds the administrator account itself
+# (asks which one only if there are several).
 # DARKLID_DRY_RUN=1 downloads and verifies the package without installing it.
 # The whole script is wrapped in main() so that a partially downloaded script never runs.
 set -euo pipefail
@@ -51,12 +52,34 @@ main() {
     if id -Gn | tr ' ' '\n' | grep -qx admin; then
         sudo /usr/sbin/installer -pkg "$tmp/$name" -target /
     else
+        say "This account is not an administrator. Looking for administrator accounts on this Mac..."
+        # Local people accounts (UID 501 and up, not system "_" accounts) that are members of the admin group.
+        local admins=() user uid
+        while read -r user uid; do
+            [ "$uid" -ge 501 ] 2>/dev/null || continue
+            case "$user" in _*) continue ;; esac
+            dseditgroup -o checkmember -m "$user" admin >/dev/null 2>&1 && admins+=("$user")
+        done < <(dscl . -list /Users UniqueID)
+        [ "${#admins[@]}" -gt 0 ] || die "no administrator account found on this Mac."
+
         local admin=""
-        say "This account is not an administrator."
-        printf 'Short name of an administrator account: '
-        read -r admin < /dev/tty
-        printf '%s' "$admin" | grep -Eq '^[A-Za-z0-9._-]+$' || die "invalid account name."
-        say "Enter the password of '$admin' (asked twice: for su and for sudo)."
+        if [ "${#admins[@]}" -eq 1 ]; then
+            admin="${admins[0]}"
+        else
+            say "Administrator accounts:"
+            local i
+            for i in "${!admins[@]}"; do
+                say "  $((i + 1))) ${admins[$i]} ($(id -F "${admins[$i]}" 2>/dev/null || true))"
+            done
+            local choice=""
+            printf 'Number of the account to use: '
+            read -r choice < /dev/tty
+            [[ "$choice" =~ ^[0-9]+$ ]] && [ "$choice" -ge 1 ] && [ "$choice" -le "${#admins[@]}" ] \
+                || die "no such number."
+            admin="${admins[$((choice - 1))]}"
+        fi
+        say "Using administrator '$admin' ($(id -F "$admin" 2>/dev/null || true))."
+        say "Enter the password of that account (asked twice: for su and for sudo)."
         su "$admin" -c "sudo /usr/sbin/installer -pkg '$tmp/$name' -target /" < /dev/tty
     fi
 

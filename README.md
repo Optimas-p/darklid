@@ -5,10 +5,15 @@ A macOS menu bar app that keeps your MacBook awake with the lid closed, and puts
 ## Features
 
 - **The icon always shows the real system state.** The app reads `pmset -g` every 2 seconds and never relies on a stored value.
-  - Red icon: the Mac stays awake with the lid closed (`disablesleep 1`).
-  - Grey icon: normal sleep (`disablesleep 0`).
-  - Yellow icon with a warning triangle: the state could not be read. Unknown is never shown as "off".
-- **Left click** toggles the mode. **Right click** (or Control-click) opens a menu with the current state, the reason for the last automatic turn-off, "About Off Screen Switcher" and "Quit Off Screen Switcher".
+  - The icon is an external monitor with a closed laptop in front of it.
+  - Red screen: the Mac stays awake with the lid closed (`disablesleep 1`).
+  - Empty screen (follows the menu bar colour): normal sleep (`disablesleep 0`).
+  - Three yellow dots on the screen: the state could not be read. Unknown is never shown as "off".
+- **Left click** toggles the mode. **Right click** (or Control-click) opens the menu:
+  - a header with the current state (red dot: on, empty circle: off, yellow triangle: unknown) and the Turn On / Turn Off item;
+  - live info lines: power source and battery level, temperature (Normal, Elevated, High, Critical) and the time of the last check, plus the reason for the last automatic turn-off, if any;
+  - **Check State Now**: reads the system again and shows a window with the system setting, power, temperature and protection status, with a "Copy Details" button;
+  - **About Off Screen Switcher**, **Report a Problem by Email…**, **Report a Problem on GitHub…** (both prefill a short diagnostics report with the app, macOS and Mac model versions, the mode, power, temperature and the last notice; no user name, host name or serial number), **Visit Website**, and **Quit Off Screen Switcher**.
 - **Protection.** The mode turns itself off, and refuses to turn on, when the thermal state is serious or critical, or when the Mac is running on battery at 15% or lower.
 - **Returns to normal sleep** when you quit the app, log out, shut down or restart, and at every boot (through a LaunchDaemon).
 - **Works for every user account**, including non-admin accounts. Each logged-in user gets their own menu bar icon, and all of them show the same system state.
@@ -21,7 +26,7 @@ A macOS menu bar app that keeps your MacBook awake with the lid closed, and puts
 
 ## Install
 
-1. Download `OffScreenSwitcher-1.0.pkg` from the [latest release](https://github.com/Optimas-p/off-screen-switcher/releases/latest).
+1. Download `OffScreenSwitcher-1.1.pkg` from the [latest release](https://github.com/Optimas-p/off-screen-switcher/releases/latest).
 2. Double-click the package and follow the installer.
 3. The package is not notarized. If macOS blocks it, open System Settings → Privacy & Security and click "Open Anyway" next to the package.
 4. On a standard (non-admin) account, the installer asks for an administrator name and password once.
@@ -31,7 +36,7 @@ The icon appears in the menu bar right after installation and at every login.
 ## Usage
 
 - Click the icon to turn lid-closed mode on or off.
-- Right-click (or Control-click) the icon for the menu.
+- Right-click (or Control-click) the icon for the menu: state and details, Check State Now, About, Report a Problem (by email or on GitHub), Visit Website and Quit.
 - Red means the Mac will not sleep when you close the lid. Turn it off when you are done.
 
 ## Security model
@@ -99,6 +104,12 @@ Build the installer package (output goes to `dist/`):
 
 ```
 scripts/package.sh
+```
+
+The app icon is `Resources/AppIcon.icns`, rendered from `Resources/AppIcon.svg`. After changing the artwork, rebuild it (needs Google Chrome):
+
+```
+scripts/make-icon.sh
 ```
 
 ## Warning

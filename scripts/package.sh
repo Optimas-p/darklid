@@ -64,7 +64,7 @@ fi
 cat > "$WORK/resources/welcome.html" <<'HTML_EOF'
 <html><body style="font-family: -apple-system, sans-serif; font-size: 13px;">
 <h3>Off Screen Switcher</h3>
-<p>A menu-bar switch that keeps your Mac awake with the lid closed (red icon) or returns it to normal sleep (grey icon).</p>
+<p>A menu-bar switch that keeps your Mac awake with the lid closed (red screen icon) or returns it to normal sleep (empty screen icon).</p>
 <p>This installer adds:</p>
 <ul>
 <li>the app in <b>/Applications</b>, started at login for every user account;</li>

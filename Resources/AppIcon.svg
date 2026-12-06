@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<!-- Off Screen Switcher app icon ("Second screen"). (c) 2026 "Wo Development" SRL. Drawn on the macOS icon grid: 824 px body centred on a 1024 px canvas. -->
+<g transform="translate(100 100) scale(0.8046875)">
+          <defs>
+            <linearGradient id="i5bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7f8fa"/><stop offset="1" stop-color="#c3c7cf"/></linearGradient>
+            <linearGradient id="i5scr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a68"/><stop offset=".55" stop-color="#ff3b30"/><stop offset="1" stop-color="#c8151f"/></linearGradient>
+            <linearGradient id="i5metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#dfe2e7"/><stop offset="1" stop-color="#9ea3ac"/></linearGradient>
+            <linearGradient id="i5rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".08"/></linearGradient>
+            <filter id="i5sh" x="-30%" y="-60%" width="160%" height="320%"><feDropShadow dx="0" dy="30" stdDeviation="28" flood-color="#2a2d33" flood-opacity=".38"/></filter>
+            <filter id="i5glow" x="-60%" y="-300%" width="220%" height="700%"><feGaussianBlur stdDeviation="30"/></filter>
+            <clipPath id="i5clip"><rect width="1024" height="1024" rx="228"/></clipPath>
+            <clipPath id="i5scrclip"><rect x="188" y="198" width="648" height="432" rx="36"/></clipPath>
+          </defs>
+          <g clip-path="url(#i5clip)">
+            <rect width="1024" height="1024" fill="url(#i5bg)"/>
+            <rect x="150" y="160" width="724" height="508" rx="70" fill="#1c1c1e" filter="url(#i5sh)"/>
+            <rect x="188" y="198" width="648" height="432" rx="36" fill="url(#i5scr)"/>
+            <g clip-path="url(#i5scrclip)"><path d="M188 198H620L380 630H188Z" fill="#fff" opacity=".14"/></g>
+            <ellipse cx="512" cy="760" rx="300" ry="40" fill="#ff3b30" opacity=".35" filter="url(#i5glow)"/>
+            <rect x="250" y="756" width="524" height="78" rx="39" fill="url(#i5metal)" filter="url(#i5sh)"/>
+            <path d="M290 795H734" stroke="#8d929b" stroke-width="5" stroke-linecap="round"/>
+            <path d="M300 768H724" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".9"/>
+          </g>
+          <rect x="3" y="3" width="1018" height="1018" rx="225" fill="none" stroke="url(#i5rim)" stroke-width="6"/>
+</g>
+</svg>

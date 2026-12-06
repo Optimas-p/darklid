@@ -21,9 +21,10 @@ swiftc -O -swift-version 5 -target arm64-apple-macos13.0 \
     "$ROOT"/Sources/Core/*.swift "$ROOT"/Sources/App/*.swift \
     -o "$APP/Contents/MacOS/$EXE"
 
-# 4. Info.plist and the bundled uninstaller.
+# 4. Info.plist, app icon and the bundled uninstaller.
 cp "$ROOT/Resources/Info.plist" "$APP/Contents/Info.plist"
 plutil -lint "$APP/Contents/Info.plist"
+cp "$ROOT/Resources/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
 cp "$ROOT/scripts/uninstall.sh" "$APP/Contents/Resources/uninstall.sh"
 chmod 755 "$APP/Contents/Resources/uninstall.sh"
 

@@ -47,7 +47,7 @@ A macOS menu bar switcher. Red: the Mac stays awake with the lid closed (`pmset 
 
 ## Installation and removal
 
-- **Install:** the app is installed by a macOS installer package, `OffScreenSwitcher-1.0.pkg`, built by `scripts/package.sh` into `dist/`. The package copies the app to `/Applications`. The install logic lives in the package `postinstall` script, which runs as root and:
+- **Install:** the app is installed by a macOS installer package, `OffScreenSwitcher-<version>.pkg`, built by `scripts/package.sh` into `dist/`. The package copies the app to `/Applications`. The install logic lives in the package `postinstall` script, which runs as root and:
   - sets root ownership and removes user write access on the app bundle, and verifies its signature;
   - writes the sudoers rule, validates it with `visudo`, and removes it again if the full sudo configuration fails validation;
   - installs and loads the boot-reset LaunchDaemon;

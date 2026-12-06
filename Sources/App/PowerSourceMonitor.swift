@@ -2,14 +2,16 @@ import Foundation
 import IOKit.ps
 
 /// Power source: whether running on battery, and the charge level in percent.
-/// No data (a Mac without a battery, an IOKit error) gives `onBattery = false`, `percent = nil`: battery protection does not trigger.
+/// `onBattery == nil` means the power source could not be determined (an IOKit error).
+/// A Mac without a battery reports `onBattery = false`, `percent = nil`.
+/// Unknown power or no charge data never triggers battery protection.
 struct PowerSourceMonitor {
-    static func current() -> (onBattery: Bool, percent: Int?) {
+    static func current() -> (onBattery: Bool?, percent: Int?) {
         guard let info = IOPSCopyPowerSourcesInfo()?.takeRetainedValue() else {
-            return (false, nil)
+            return (nil, nil)
         }
 
-        var onBattery = false
+        var onBattery: Bool?
         if let providing = IOPSGetProvidingPowerSourceType(info)?.takeUnretainedValue() as String? {
             onBattery = (providing == kIOPSBatteryPowerValue)
         }

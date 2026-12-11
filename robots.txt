@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://optimas-p.github.io/darklid/sitemap.xml

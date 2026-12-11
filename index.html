@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Darklid — keep your MacBook awake with the lid closed</title>
+<meta name="description" content="Free, open-source macOS menu bar app that keeps a MacBook awake with the lid closed, turns the display off and stops on overheating or low battery.">
+<link rel="canonical" href="https://optimas-p.github.io/darklid/">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16161a" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Darklid">
+<meta property="og:title" content="Darklid — keep your MacBook awake with the lid closed">
+<meta property="og:description" content="Free, open-source macOS menu bar app that keeps a MacBook awake with the lid closed, turns the display off and stops on overheating or low battery.">
+<meta property="og:url" content="https://optimas-p.github.io/darklid/">
+<meta property="og:image" content="https://optimas-p.github.io/darklid/icon.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="Darklid app icon: a red display above a closed laptop">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Darklid — keep your MacBook awake with the lid closed">
+<meta name="twitter:description" content="Free, open-source macOS menu bar app that keeps a MacBook awake with the lid closed, turns the display off and stops on overheating or low battery.">
+<meta name="twitter:image" content="https://optimas-p.github.io/darklid/icon.png">
+<meta name="twitter:image:alt" content="Darklid app icon: a red display above a closed laptop">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Darklid",
+  "alternateName": "Off Screen Switcher",
+  "description": "Free, open-source macOS menu bar app that keeps a MacBook awake with the lid closed, turns the display off and stops on overheating or low battery.",
+  "url": "https://optimas-p.github.io/darklid/",
+  "image": "https://optimas-p.github.io/darklid/icon.png",
+  "operatingSystem": "macOS 13 or later",
+  "applicationCategory": "UtilitiesApplication",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "license": "https://opensource.org/licenses/MIT",
+  "downloadUrl": "https://github.com/Optimas-p/darklid/releases/latest",
+  "sameAs": ["https://github.com/Optimas-p/darklid"]
+}
+</script>
+
+<style>
+:root {
+  --bg: #f5f5f7;
+  --surface: #ffffff;
+  --text: #1d1d1f;
+  --muted: #55555b;
+  --border: #d8d8de;
+  --accent: #c8281d;
+  --accent-text: #ffffff;
+  --code-bg: #1d1d22;
+  --code-text: #f2f2f5;
+  --link: #0b5fcc;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #16161a;
+    --surface: #202026;
+    --text: #f2f2f5;
+    --muted: #b2b2bb;
+    --border: #36363f;
+    --accent: #ff5a4d;
+    --accent-text: #1a0a08;
+    --code-bg: #0d0d10;
+    --code-text: #f2f2f5;
+    --link: #7db4ff;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  padding: 0 max(20px, env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  background: var(--bg);
+  color: var(--text);
+  font: 17px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  overflow-wrap: break-word;
+}
+.wrap { max-width: 800px; margin: 0 auto; }
+header { padding-top: max(32px, env(safe-area-inset-top)); }
+.brand { display: flex; align-items: center; gap: 20px; }
+.brand img { width: 88px; height: 88px; flex: none; border-radius: 20px; }
+h1 { margin: 0; font-size: 2.6rem; line-height: 1.1; letter-spacing: -0.02em; }
+.tagline { margin: 6px 0 0; font-size: 1.3rem; line-height: 1.3; color: var(--muted); }
+h2 { margin: 0 0 12px; font-size: 1.4rem; line-height: 1.25; letter-spacing: -0.01em; }
+section { margin-top: 36px; }
+p { margin: 0 0 12px; }
+a { color: var(--link); text-underline-offset: 2px; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+}
+.card h2 { margin-top: 0; }
+.code { position: relative; margin: 12px 0; }
+pre {
+  margin: 0;
+  padding: 14px 16px;
+  background: var(--code-bg);
+  color: var(--code-text);
+  border-radius: 10px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre;
+  user-select: all;
+  -webkit-user-select: all;
+}
+code { font: 0.92em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+p code, li code {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  padding: 1px 6px;
+  border-radius: 5px;
+}
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+.btn, button.copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+button.copy { margin-top: 10px; }
+.note { color: var(--muted); font-size: 0.95rem; }
+
+ul { margin: 0; padding-left: 1.3em; }
+li { margin: 0 0 8px; }
+.links { list-style: none; padding: 0; display: grid; gap: 10px; }
+.links li { margin: 0; }
+.links a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-weight: 600;
+  text-decoration: none;
+}
+footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.95rem; }
+
+@media (max-width: 520px) {
+  body { font-size: 16px; }
+  h1 { font-size: 2.1rem; }
+  .brand { gap: 16px; }
+  .brand img { width: 72px; height: 72px; border-radius: 16px; }
+  .tagline { font-size: 1.15rem; }
+  .card { padding: 16px; }
+  .actions { flex-direction: column; }
+  .btn, button.copy { width: 100%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .btn, .links a { transition: border-color .15s ease; }
+  .btn:hover, .links a:hover { border-color: var(--accent); }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="brand">
+    <img src="icon.png" width="88" height="88" alt="Darklid app icon">
+    <div>
+      <h1>Darklid</h1>
+      <p class="tagline">Keep your MacBook awake with the lid closed.</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="what">
+    <h2>What it does</h2>
+    <p>Darklid is a free, open-source menu bar app for macOS that keeps your MacBook running with the lid closed — for downloads, builds, backups or remote access. The built-in display stays dark behind the lid, so it doesn't waste battery or add heat. It switches itself off when the Mac overheats or the battery drops to 15%, and restores normal sleep on quit and at every boot.</p>
+  </section>
+
+  <section id="install" class="card">
+    <h2>Install</h2>
+    <p>One command in Terminal (recommended):</p>
+    <div class="code">
+      <pre id="cmd"><code>curl -fsSL https://raw.githubusercontent.com/Optimas-p/darklid/main/install.sh | bash</code></pre>
+      <button class="copy" id="copy" type="button" hidden>Copy command</button>
+    </div>
+    <p class="note">The script downloads the package of the latest release from GitHub, checks it against the release's <code>SHA256SUMS</code> file and installs it with the macOS <code>installer</code> tool. It asks for an administrator password once. You can <a href="https://github.com/Optimas-p/darklid/blob/main/install.sh">read the script</a> before running it.</p>
+    <p>Or download <code>Darklid-&lt;version&gt;.pkg</code> from the latest release and double-click it. The package is not notarized: if macOS blocks it, open System Settings → Privacy &amp; Security and click “Open Anyway” next to the package.</p>
+    <div class="actions">
+      <a class="btn primary" href="https://github.com/Optimas-p/darklid/releases/latest">Download the latest release (.pkg)</a>
+      <a class="btn" href="https://github.com/Optimas-p/darklid">View on GitHub</a>
+    </div>
+  </section>
+
+  <section id="features">
+    <h2>Features</h2>
+    <ul>
+      <li>One click in the menu bar; the icon always shows the real system state.</li>
+      <li>Display off behind the closed lid.</li>
+      <li>Automatic cutoff on high temperature or battery at 15%.</li>
+      <li>Normal sleep restored on quit, logout and every boot.</li>
+      <li>One-time install, then no password prompts; works for standard (non-admin) accounts too.</li>
+      <li>macOS 13+, Apple silicon and Intel. Free, MIT license, Swift.</li>
+    </ul>
+  </section>
+
+  <section id="requirements">
+    <h2>Requirements</h2>
+    <ul>
+      <li>macOS 13 or later</li>
+      <li>Apple silicon or Intel (universal app)</li>
+      <li>An administrator password, once, at install time</li>
+    </ul>
+  </section>
+
+  <section id="how">
+    <h2>How it works and what it changes</h2>
+    <p>Darklid wraps <code>pmset -a disablesleep</code> in a simple toggle, turns the built-in display off while the lid is closed, and adds thermal and low-battery protection. The installer adds one sudo rule that lets every user run, without a password, exactly two commands and nothing else: <code>/usr/bin/pmset -a disablesleep 1</code> and <code>/usr/bin/pmset -a disablesleep 0</code>.</p>
+    <p>The app's only network request is the update check: a read-only HTTPS request to <code>api.github.com</code> for the latest version number, at most once a day. It sends no personal data and never downloads or installs anything by itself.</p>
+    <p>A closed MacBook that never sleeps can get hot, for example inside a bag. The built-in protection is a safety net, not a substitute for care. Turn the mode off when you are done.</p>
+  </section>
+
+  <section id="uninstall">
+    <h2>Uninstall</h2>
+    <p>The uninstaller ships inside the app. It returns the Mac to normal sleep, stops the app and the services, and removes every installed file. From an administrator account, in Terminal:</p>
+    <div class="code"><pre><code>sudo "/Applications/Darklid.app/Contents/Resources/uninstall.sh"</code></pre></div>
+    <p class="note">From a standard account, see the <a href="https://github.com/Optimas-p/darklid#uninstall">uninstall instructions</a> in the README.</p>
+  </section>
+
+  <section id="links">
+    <h2>Links</h2>
+    <ul class="links">
+      <li><a href="https://github.com/Optimas-p/darklid">Source code on GitHub</a></li>
+      <li><a href="https://github.com/Optimas-p/darklid/releases">Releases</a></li>
+      <li><a href="https://github.com/Optimas-p/darklid/issues">Report a problem</a></li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <p>Formerly <strong>Off Screen Switcher</strong> (versions 1.0–1.2). Installing Darklid removes the old app automatically.</p>
+  <p>MIT License. © 2026 “Wo Development” SRL.</p>
+</footer>
+
+</div>
+<script>
+(function () {
+  var btn = document.getElementById('copy');
+  var cmd = document.getElementById('cmd');
+  if (!btn || !cmd || !navigator.clipboard || !navigator.clipboard.writeText) return;
+  btn.hidden = false;
+  btn.addEventListener('click', function () {
+    navigator.clipboard.writeText(cmd.textContent.trim()).then(function () {
+      btn.textContent = 'Copied';
+      setTimeout(function () { btn.textContent = 'Copy command'; }, 2000);
+    });
+  });
+})();
+</script>
+</body>
+</html>

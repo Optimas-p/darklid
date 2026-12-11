@@ -6,6 +6,8 @@ A macOS menu bar app that keeps your MacBook awake with the lid closed, with the
 
 Formerly **Off Screen Switcher** (versions 1.0–1.2). Installing Darklid removes the old app automatically.
 
+Website: [https://optimas-p.github.io/darklid/](https://optimas-p.github.io/darklid/)
+
 ## Features
 
 - **The icon always shows the real system state.** The app reads `pmset -g` every 2 seconds and never relies on a stored value.
